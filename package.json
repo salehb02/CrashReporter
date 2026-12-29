@@ -1,0 +1,23 @@
+{
+  "name": "com.salehb02.crash-reporter",
+  "version": "0.1.0",
+  "displayName": "Crash Reporter",
+  "description": "Reports crashes, freezes, C# errors and problems players describe, with what happened just before. Finds native crashes, Java crashes and freezes of the last run on Android (with the native stack on Android 12 and newer). No server and no SDK of its own: the game decides where reports go.",
+  "unity": "6000.3",
+  "author": {
+    "name": "DevDude",
+    "url": "https://github.com/salehb02"
+  },
+  "dependencies": {
+    "com.unity.modules.androidjni": "1.0.0"
+  },
+  "keywords": [
+    "crash",
+    "anr",
+    "error",
+    "report",
+    "bug report",
+    "diagnostics",
+    "android"
+  ]
+}
