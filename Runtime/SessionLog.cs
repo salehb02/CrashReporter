@@ -22,6 +22,7 @@ namespace CrashReporting
         private readonly long _maxFileSize;
 
         private FileStream _stream;
+        private volatile int _version;
 
         private SessionLog(string directory, long maxFileSize)
         {
@@ -29,6 +30,9 @@ namespace CrashReporting
             _rewritePath = Path.Combine(directory, RewriteFileName);
             _maxFileSize = maxFileSize;
         }
+
+        /// <summary>Goes up with every line, so a reader knows when to look again.</summary>
+        public int Version => _version;
 
         /// <summary>Puts the last session's file aside (<see cref="ReadPrevious"/>) and starts a new one.</summary>
         public static SessionLog Start(string directory, int processId, long time, long maxFileSize = 64 * 1024)
@@ -65,6 +69,25 @@ namespace CrashReporting
             {
                 var path = Path.Combine(directory, PreviousFileName);
                 return File.Exists(path) ? SessionRecord.Parse(File.ReadLines(path)) : null;
+            }
+            catch (Exception exception) when (IsDiskError(exception))
+            {
+                return null;
+            }
+        }
+
+        /// <summary>The newest session in the folder, also while it is being written. Null if there is none.</summary>
+        public static SessionRecord ReadLatest(string directory)
+        {
+            try
+            {
+                var path = Path.Combine(directory, FileName);
+
+                if (!File.Exists(path))
+                    return null;
+
+                using var reader = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+                return SessionRecord.Parse(reader.ReadToEnd().Split('\n'));
             }
             catch (Exception exception) when (IsDiskError(exception))
             {
@@ -147,6 +170,7 @@ namespace CrashReporting
             lock (_lock)
             {
                 _record.Apply(line);
+                _version++;
 
                 if (_stream == null)
                     return;

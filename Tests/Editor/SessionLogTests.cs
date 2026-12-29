@@ -57,6 +57,19 @@ namespace CrashReporting.Tests
         }
 
         [Test]
+        public void Latest_IsReadWhileItIsWritten()
+        {
+            Assert.IsNull(SessionLog.ReadLatest(_directory));
+
+            using var log = SessionLog.Start(_directory, 1, 1000);
+            var version = log.Version;
+            log.AddEvent(1100, "a", "b");
+
+            Assert.Greater(log.Version, version);
+            Assert.AreEqual("b", SessionLog.ReadLatest(_directory).Events.Single().Text);
+        }
+
+        [Test]
         public void CutOffLastLine_IsIgnored()
         {
             var record = SessionRecord.Parse(new[] { "S\t1000\t7", "E\t1100\ta\tb", "E\t11" });

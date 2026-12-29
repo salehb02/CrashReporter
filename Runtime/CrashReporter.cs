@@ -49,6 +49,17 @@ namespace CrashReporting
 
         public static bool IsRunning => _session != null;
 
+        // For the editor window
+        internal static CrashReporterOptions Options => _options;
+        internal static int SessionVersion => _session?.Version ?? 0;
+        internal static string DefaultDirectory => Path.Combine(Application.persistentDataPath, "crash-reports");
+        internal static SessionRecord GetSession() => _session?.Snapshot();
+
+#if UNITY_EDITOR
+        /// <summary>What the sink was given in this run.</summary>
+        internal static readonly List<CrashReport> SentReports = new();
+#endif
+
         /// <summary>
         /// Raised on the main thread when reports of earlier crashes were handed to the sink. Never for C# errors or
         /// problem reports.
@@ -70,7 +81,7 @@ namespace CrashReporting
 
             _options = options ?? throw new ArgumentNullException(nameof(options));
             var hasReader = AndroidExitReader.TryStart(out var directory, out var processId);
-            _directory = options.Directory ?? (hasReader ? directory : Path.Combine(Application.persistentDataPath, "crash-reports"));
+            _directory = options.Directory ?? (hasReader ? directory : DefaultDirectory);
             _store = new ReportStore(_directory);
             _session = SessionLog.Start(_directory, processId, Now);
 
@@ -175,6 +186,9 @@ namespace CrashReporting
                 try
                 {
                     sink.Send(report);
+#if UNITY_EDITOR
+                    SentReports.Add(report);
+#endif
                 }
                 catch (Exception exception)
                 {
@@ -309,6 +323,10 @@ namespace CrashReporting
                 KnownErrors.Clear();
                 Errors.Clear();
             }
+
+#if UNITY_EDITOR
+            SentReports.Clear();
+#endif
         }
 
         // Any thread

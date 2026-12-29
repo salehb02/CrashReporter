@@ -17,6 +17,7 @@ Namespace and assembly: `CrashReporting`.
 - [Setup](#setup)
 - [Usage](#usage)
 - [Options](#options)
+- [Editor window](#editor-window)
 - [What a report contains](#what-a-report-contains)
 - [How crashes are found](#how-crashes-are-found)
 - [Privacy](#privacy)
@@ -89,6 +90,18 @@ Everything but `Start` and `ReportProblem` can be called from any thread, and do
 | `IgnoredFramePrefixes` | `UnityEngine.`, `System.`, `Cysharp.` | Stack frames that don't name an error. Add the game's logger. |
 | `DetectUnexpectedClose` | on, off in the editor | Report a close on screen where the platform doesn't say why. |
 | `Directory` | private storage | Folder for the session log and unsent reports. |
+
+## Editor window
+
+*Tools > DevDude > Crash Reporter*. In play mode it follows the running session; afterwards it shows the last run.
+
+| Tab | Shows |
+|---|---|
+| Live | The context and the last events as they happen. Search filters the events, *Follow* keeps the newest in view. |
+| Reports | What a problem report would say now, and every report of this run as the sink got it, with its length against the limit. |
+| Options | The options in use. They are set in code, where the game calls `CrashReporter.Start`. |
+
+*Test* sends a problem report or causes a C# exception. Crashes and freezes need a device ([`CrashTests`](Runtime/CrashTests.cs)).
 
 ## What a report contains
 

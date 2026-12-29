@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Editor window (*Tools > DevDude > Crash Reporter*): the session live, the reports as they are sent, the options in use.
+
 ## 0.1.0
 
 First version.

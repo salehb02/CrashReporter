@@ -1,7 +1,9 @@
 {
     "name": "CrashReporting.Editor",
     "rootNamespace": "CrashReporting.Editor",
-    "references": [],
+    "references": [
+        "CrashReporting"
+    ],
     "includePlatforms": [
         "Editor"
     ],

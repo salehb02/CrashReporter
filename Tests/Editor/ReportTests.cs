@@ -222,6 +222,7 @@ namespace CrashReporting.Tests
             CrashReporter.Flush();
 
             var report = sink.Reports.Single();
+            Assert.AreSame(report, CrashReporter.SentReports.Single());
             Assert.AreEqual(CrashReportKind.Problem, report.Kind);
             StringAssert.Contains("reason: صدا قطع شد ***", report.Details);
             StringAssert.Contains("user: " + UserId, report.Details);
